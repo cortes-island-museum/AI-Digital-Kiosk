@@ -125,3 +125,13 @@ landmark cards. If you want to confirm what happened, you can check the
 browser's developer console (in Chrome/Edge: right-click the page →
 Inspect → Console tab) — it lists any category names it didn't
 recognize.
+
+## Photos on phones
+
+Phones load a smaller copy of each photo so pages open faster. You don't
+need to make these copies: a few minutes after you push a new or replaced
+photo, GitHub makes them and saves them in `assets/phone`. Don't edit that
+folder by hand.
+
+Because GitHub adds those files itself, click **Fetch origin** and then
+**Pull origin** in GitHub Desktop before your next change.

@@ -4,7 +4,7 @@ name: Make phone photos
 
 on:
   push:
-    branches: [main, claude/project-thread-ljltgq]
+    branches: [main]
     paths:
       - 'assets/photos/**'
       - 'assets/opening-screen/**'
