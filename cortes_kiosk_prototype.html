@@ -283,7 +283,7 @@ p{font-size:14px;line-height:1.55;margin:0 0 12px;color:#3a382f;}
 .contact-row{display:flex;gap:8px;font-size:13px;margin-bottom:6px;color:#3a382f;}
 .contact-row b{color:var(--green-dark);min-width:64px;flex:0 0 auto;}
 .contact-row span{min-width:0;}
-/* Web addresses: links on the website and phones only (see textHtml) */
+/* Web and email addresses: links on the website and phones only (see textHtml) */
 .web-link{color:var(--teal);text-decoration:underline;overflow-wrap:anywhere;}
 .more-toggle{
   margin-top:6px;background:none;border:none;color:var(--blue);font-weight:700;font-size:13px;
@@ -880,11 +880,11 @@ function escapeHtml(s){
   return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 // Web addresses in the texts (https://..., www..., or a plain name like bcparks.ca)
-// become links that open in a new tab. WEBSITE AND PHONES ONLY: on the kiosk (see
-// IS_KIOSK below) they stay plain text, so visitors can't leave the app.
-// Nothing special is needed in the CSV files; just type the address. Email addresses
-// are left as text.
-const WEB_ADDRESS = /(^|[^\w@.\/-])((?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:ca|com|org|net|info)(?![\w@-]|\.\w)(?:[\/?#][^\s<>"']*)?)/gi;
+// become links that open in a new tab, and email addresses open the visitor's mail app.
+// WEBSITE AND PHONES ONLY: on the kiosk (see IS_KIOSK below) they stay plain text, so
+// visitors can't leave the app.
+// Nothing special is needed in the CSV files; just type the address.
+const WEB_ADDRESS = /(^|[^\w@.\/-])([\w.+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}|(?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:ca|com|org|net|info)(?![\w@-]|\.\w)(?:[\/?#][^\s<>"']*)?)/gi;
 function textHtml(s){
   s = s || '';
   if(IS_KIOSK) return escapeHtml(s);
@@ -892,9 +892,10 @@ function textHtml(s){
   s.replace(WEB_ADDRESS, (match, before, found, at)=>{
     const address = found.replace(/[.,;:!?)\]]+$/, ''); // punctuation that ends the sentence
     const start = at + before.length;
-    const href = /^https?:/i.test(address) ? address : 'https://' + address;
+    const isEmail = /^[^\/]+@/.test(address);
+    const href = isEmail ? 'mailto:' + address : /^https?:/i.test(address) ? address : 'https://' + address;
     html += escapeHtml(s.slice(done, start)) +
-      `<a class="web-link" href="${escapeHtml(href)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(address)}</a>`;
+      `<a class="web-link" href="${escapeHtml(href)}"${isEmail ? '' : ' target="_blank" rel="noopener"'} onclick="event.stopPropagation()">${escapeHtml(address)}</a>`;
     done = start + address.length;
   });
   return html + escapeHtml(s.slice(done));
