@@ -1,0 +1,36 @@
+{
+  "name": "Discover Cortes Island",
+  "short_name": "Cortes Island",
+  "description": "A map and guide to Cortes Island, from the Cortes Island Museum.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F3EA",
+  "theme_color": "#264E5B",
+  "icons": [
+    {
+      "src": "assets/app-icon/icon-round-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app-icon/icon-round-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app-icon/icon-full-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/app-icon/icon-full-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
