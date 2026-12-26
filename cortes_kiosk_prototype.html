@@ -282,6 +282,9 @@ p{font-size:14px;line-height:1.55;margin:0 0 12px;color:#3a382f;}
 .contact-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
 .contact-row{display:flex;gap:8px;font-size:13px;margin-bottom:6px;color:#3a382f;}
 .contact-row b{color:var(--green-dark);min-width:64px;flex:0 0 auto;}
+.contact-row span{min-width:0;}
+/* Web and email addresses: links on the website and phones only (see textHtml) */
+.web-link{color:var(--teal);text-decoration:underline;overflow-wrap:anywhere;}
 .more-toggle{
   margin-top:6px;background:none;border:none;color:var(--blue);font-weight:700;font-size:13px;
   cursor:pointer;padding:6px 0;text-decoration:underline;
@@ -891,6 +894,27 @@ const ISLAND_BOUNDS = [
 function escapeHtml(s){
   return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+// Web addresses in the texts (https://..., www..., or a plain name like bcparks.ca)
+// become links that open in a new tab, and email addresses open the visitor's mail app.
+// WEBSITE AND PHONES ONLY: on the kiosk (see IS_KIOSK below) they stay plain text, so
+// visitors can't leave the app.
+// Nothing special is needed in the CSV files; just type the address.
+const WEB_ADDRESS = /(^|[^\w@.\/-])([\w.+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}|(?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:ca|com|org|net|info)(?![\w@-]|\.\w)(?:[\/?#][^\s<>"']*)?)/gi;
+function textHtml(s){
+  s = s || '';
+  if(IS_KIOSK) return escapeHtml(s);
+  let html = '', done = 0;
+  s.replace(WEB_ADDRESS, (match, before, found, at)=>{
+    const address = found.replace(/[.,;:!?)\]]+$/, ''); // punctuation that ends the sentence
+    const start = at + before.length;
+    const isEmail = /^[^\/]+@/.test(address);
+    const href = isEmail ? 'mailto:' + address : /^https?:/i.test(address) ? address : 'https://' + address;
+    html += escapeHtml(s.slice(done, start)) +
+      `<a class="web-link" href="${escapeHtml(href)}"${isEmail ? '' : ' target="_blank" rel="noopener"'} onclick="event.stopPropagation()">${escapeHtml(address)}</a>`;
+    done = start + address.length;
+  });
+  return html + escapeHtml(s.slice(done));
+}
 // Same line-break rules as description/more_details (a blank line starts a new
 // paragraph, a single line break becomes a line within it), but kept as one inline
 // text run — with <br> instead of <p> — so it still fits the "Hours"/"Contact"/"Info"
@@ -898,11 +922,11 @@ function escapeHtml(s){
 function multilineHtml(s){
   if(!s) return '';
   return s.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)
-    .map(p=>escapeHtml(p).replace(/\n/g,'<br>')).join('<br><br>');
+    .map(p=>textHtml(p).replace(/\n/g,'<br>')).join('<br><br>');
 }
 function paragraphsHtml(arr, firstClass){
   if(!arr || !arr.length) return '';
-  return arr.map((p,i)=> `<p class="${i===0 && firstClass ? firstClass : ''}">${escapeHtml(p).replace(/\n/g,'<br>')}</p>`).join('');
+  return arr.map((p,i)=> `<p class="${i===0 && firstClass ? firstClass : ''}">${textHtml(p).replace(/\n/g,'<br>')}</p>`).join('');
 }
 const PHOTO_PALETTE = ['#3f6b52','#4a6b39','#365a20','#264E5B','#5b7a4a','#2f5a4a','#4d6b6b'];
 function photoColorFor(seed){
@@ -1160,8 +1184,8 @@ function renderLandmark(key){
     <div class="more-text" id="more-text">${paragraphsHtml(l.more)}</div>` : '';
 
   const contactBits = [];
-  if(l.hours) contactBits.push(`<div class="contact-row"><b>Hours</b> ${multilineHtml(l.hours)}</div>`);
-  if(l.contact) contactBits.push(`<div class="contact-row"><b>Contact</b> ${multilineHtml(l.contact)}</div>`);
+  if(l.hours) contactBits.push(`<div class="contact-row"><b>Hours</b> <span>${multilineHtml(l.hours)}</span></div>`);
+  if(l.contact) contactBits.push(`<div class="contact-row"><b>Contact</b> <span>${multilineHtml(l.contact)}</span></div>`);
   const contactBlock = contactBits.length ? `<div class="contact-block">${contactBits.join('')}</div>` : '';
 
   document.getElementById('landmark-main').innerHTML = `
@@ -1214,8 +1238,8 @@ function renderItem(catId, itemId){
     <div class="more-text" id="more-text">${paragraphsHtml(it.more)}</div>` : '';
 
   const contactBits = [];
-  if(it.hours) contactBits.push(`<div class="contact-row"><b>Hours</b> ${multilineHtml(it.hours)}</div>`);
-  if(it.contact) contactBits.push(`<div class="contact-row"><b>Info</b> ${multilineHtml(it.contact)}</div>`);
+  if(it.hours) contactBits.push(`<div class="contact-row"><b>Hours</b> <span>${multilineHtml(it.hours)}</span></div>`);
+  if(it.contact) contactBits.push(`<div class="contact-row"><b>Info</b> <span>${multilineHtml(it.contact)}</span></div>`);
   const contactBlock = contactBits.length ? `<div class="contact-block">${contactBits.join('')}</div>` : '';
 
   document.getElementById('item-main').innerHTML = `
