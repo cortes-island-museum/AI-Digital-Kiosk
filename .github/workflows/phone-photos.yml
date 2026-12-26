@@ -1,0 +1,49 @@
+# When photos are added, replaced or deleted, this makes the small copies that
+# phones load (assets/phone/) and republishes the website.
+name: Make phone photos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/photos/**'
+      - 'assets/opening-screen/**'
+      - '.github/scripts/make_phone_photos.py'
+      - '.github/workflows/phone-photos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: phone-photos-${{ github.ref }}
+
+jobs:
+  phone-photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install pillow==12.0.0
+      - run: python .github/scripts/make_phone_photos.py
+      - name: Save the copies and republish the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A assets/phone
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update phone photos"
+          git pull --rebase
+          git push
+          # A push made by a workflow doesn't republish GitHub Pages, so ask for it.
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
