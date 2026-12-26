@@ -90,6 +90,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   inset:0;
   width:100vw;
   height:100vh;
+  height:100dvh; /* phones: only the part not covered by the browser's own bars */
   background:var(--paper);
   overflow:hidden;
 }
@@ -204,6 +205,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
    Using flex align-items (not child margins) so this can't be overridden by a
    child's own margin rule, and works for block and inline-flex children alike. */
 .main-pane > *{max-width:640px;width:100%;}
+/* Photos keep their full height and the pane scrolls when the text is long.
+   Without this the browser squeezes the photo to make the text fit — on a
+   phone all the way down to nothing. */
+.main-pane > .info-photo,
+.main-pane > .detail-photo,
+.main-pane > .category-blurb-photo{flex-shrink:0;}
 
 .sidebar{
   width:clamp(160px, 15vw, 240px);flex:0 0 auto;background:var(--cream);
@@ -460,6 +467,23 @@ p{font-size:14px;line-height:1.55;margin:0 0 12px;color:#3a382f;}
 @media (orientation: portrait){
   .kb-key{min-height:var(--search-key-height);font-size:calc(var(--search-key-height) * .35);}
   .search-results{max-height:24%;}
+}
+
+/* ---- Phones ----
+   The category buttons show their icon only, which leaves the width for photos
+   and text. The names stay in the page for screen readers. The kiosk, tablets
+   and computers are larger than these limits, so they keep the names. */
+@media (max-width:600px), (max-height:500px) and (pointer:coarse){
+  .sidebar{width:56px;}
+  .sidebar .cat-btn{justify-content:center;gap:0;padding:2px;position:relative;}
+  .sidebar .cat-btn img{width:26px;height:26px;max-height:100%;}
+  .sidebar .cat-btn span{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+}
+/* Phone held sideways: too short for one column of icons, so use three. */
+@media (max-height:500px) and (pointer:coarse) and (orientation:landscape){
+  .sidebar{width:150px;grid-template-columns:repeat(3,1fr);}
 }
 
 /* KIOSK: map credit is plain text and can't be tapped */
